@@ -4,7 +4,11 @@ version = 1
 
 [environments.default.workers.compat-board]
 deployed = true
+consumes = []
 
 [environments.default.workers.compat-board.contracts]
 
 [environments.default.workers.compat-board.expects]
+
+[environments.default.agent_jurisdictions.compat-board]
+Board = "none"

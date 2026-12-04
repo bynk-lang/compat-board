@@ -10,5 +10,7 @@ consumes = []
 
 [environments.default.workers.compat-board.expects]
 
+[environments.default.event_routes.compat-board]
+
 [environments.default.agent_jurisdictions.compat-board]
 Board = "none"

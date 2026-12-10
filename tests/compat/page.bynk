@@ -39,6 +39,29 @@ suite compat.page {
 		expect cols.skip(1).first() == Some("0.309.3")
 	}
 
+	case "a repository with no result in the shown columns has no row" {
+		let current = Run {
+			repo: "bynk-lang/a",
+			kind: "example",
+			bynk_version: "0.309.4",
+			result: "pass",
+			commit: "0123456789abcdef0123456789abcdef01234567",
+			run_url: "https://github.com/bynk-lang/a/actions/runs/1",
+			finished_at: "2026-10-07T12:00:00Z",
+		}
+		let stale = Run {
+			...current,
+			repo: "bynk-lang/old",
+			bynk_version: "0.309.3",
+			run_url: "https://github.com/bynk-lang/old/actions/runs/2",
+		}
+		let runs = [current, stale]
+		expect rows(runs, columns(runs, 1)) == ["bynk-lang/a"]
+		expect rows(runs, columns(runs, 2)) == ["bynk-lang/a", "bynk-lang/old"]
+		let page = render(runs, 1)
+		expect page.contains("bynk-lang/old") == false
+	}
+
 	case "an empty board says so" {
 		let page = render([], 8)
 		expect page.contains("No results yet.")

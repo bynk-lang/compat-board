@@ -15,7 +15,7 @@ for each repository and Bynk version.
 | --- | --- | --- |
 | `POST /v2/runs` | a canary run, with its GitHub OIDC token | Record one result. The body and the token are specified in [`canary/REPORTING.md`](https://github.com/bynk-lang/.github/blob/main/canary/REPORTING.md). |
 | `GET /board.json` | anyone | `{"runs": [...]}`: every result held, one per repository and version. |
-| `GET /` | anyone | The board as a page: repositories down the side, the eight newest Bynk versions across the top, each cell linked to its run. |
+| `GET /` | anyone | The board as a page: the eight newest Bynk versions across the top, the repositories with a result in any of them down the side, each cell linked to its run. A repository that stops reporting drops off once its results age out of those eight. |
 
 `POST /v2/runs`:
 - **New result:** `201 {"stored": true}`.

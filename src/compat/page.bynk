@@ -33,10 +33,14 @@ fn columns(runs: List[Run], limit: Int) -> List[Version] {
 }
 
 ---
-The repositories to show as rows, alphabetically.
+The repositories to show as rows, alphabetically: those with a result in at
+least one of the `versions` shown, so a repository that stopped reporting
+(renamed, archived, unenrolled) drops off once its results age out of the
+columns.
 ---
-fn rows(runs: List[Run]) -> List[Repo] {
-	runs.map((r) => r.repo).distinct().sortBy((r) => r)
+fn rows(runs: List[Run], versions: List[Version]) -> List[Repo] {
+	let shown = runs.filter((r) => versions.any((v) => v == r.bynk_version))
+	shown.map((r) => r.repo).distinct().sortBy((r) => r)
 }
 
 ---
@@ -108,7 +112,7 @@ The results table: a header of versions, then a row per repository.
 ---
 fn table(runs: List[Run], versions: List[Version]) -> String {
 	let head = join(versions.map((v) => th("col", escape(v))), "")
-	let body = join(rows(runs).map((repo) => row(runs, versions, repo)), "")
+	let body = join(rows(runs, versions).map((repo) => row(runs, versions, repo)), "")
 	let labels = join([th("col", "Repository"), th("col", "Kind"), head], "")
 	tag("table", [], join([tag("thead", [], tag("tr", [], labels)), tag("tbody", [], body)], ""))
 }

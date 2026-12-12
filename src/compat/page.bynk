@@ -1,8 +1,6 @@
 commons compat.page
 
 uses compat.model
-uses bynk.string
-uses bynk.list
 
 // The board as an HTML page: repositories down the side, the newest Bynk
 // versions across the top, each cell linked to its run.
@@ -54,7 +52,7 @@ fn attr(name: String, value: String) -> String {
 An element: `inner` is markup already, so escape any text before passing it.
 ---
 fn tag(name: String, attrs: List[String], inner: String) -> String {
-	"<\(name)\(join(attrs, ""))>\(inner)</\(name)>"
+	"<\(name)\(attrs.join(""))>\(inner)</\(name)>"
 }
 
 ---
@@ -91,7 +89,7 @@ fn cell(runs: List[Run], repo: Repo, version: Version) -> String {
 The kind of a repository, from its most recent report.
 ---
 fn kindOf(runs: List[Run], repo: Repo) -> String {
-	let newest = reverse(runs.filter((r) => r.repo == repo).sortBy((r) => r.finished_at)).first()
+	let newest = runs.filter((r) => r.repo == repo).sortBy((r) => r.finished_at).reverse().first()
 	match newest {
 		Some(r) => r.kind,
 		None => "",
@@ -102,19 +100,19 @@ fn kindOf(runs: List[Run], repo: Repo) -> String {
 One repository's row: its linked name, its kind, then a cell per version.
 ---
 fn row(runs: List[Run], versions: List[Version], repo: Repo) -> String {
-	let cells = join(versions.map((v) => cell(runs, repo, v)), "")
+	let cells = versions.map((v) => cell(runs, repo, v)).join("")
 	let kind = tag("td", [attr("class", "kind")], escape(kindOf(runs, repo)))
-	tag("tr", [], join([th("row", link("https://github.com/\(repo)", repo)), kind, cells], ""))
+	tag("tr", [], [th("row", link("https://github.com/\(repo)", repo)), kind, cells].join(""))
 }
 
 ---
 The results table: a header of versions, then a row per repository.
 ---
 fn table(runs: List[Run], versions: List[Version]) -> String {
-	let head = join(versions.map((v) => th("col", escape(v))), "")
-	let body = join(rows(runs, versions).map((repo) => row(runs, versions, repo)), "")
-	let labels = join([th("col", "Repository"), th("col", "Kind"), head], "")
-	tag("table", [], join([tag("thead", [], tag("tr", [], labels)), tag("tbody", [], body)], ""))
+	let head = versions.map((v) => th("col", escape(v))).join("")
+	let body = rows(runs, versions).map((repo) => row(runs, versions, repo)).join("")
+	let labels = [th("col", "Repository"), th("col", "Kind"), head].join("")
+	tag("table", [], [tag("thead", [], tag("tr", [], labels)), tag("tbody", [], body)].join(""))
 }
 
 ---

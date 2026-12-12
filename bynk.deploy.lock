@@ -5,7 +5,7 @@ version = 1
 [environments.default.workers.compat-board]
 deployed = true
 consumes = []
-build = "8f4007ee59543922"
+build = "be1178b243d2a759"
 
 [environments.default.workers.compat-board.contracts]
 
